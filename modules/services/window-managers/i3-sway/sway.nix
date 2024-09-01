@@ -246,6 +246,13 @@ let
     ${if always then "exec_always" else "exec"} ${command}
   '';
 
+  windowHideEdgeBordersString = { mode, i3Compatible }:
+    let
+      flag = if i3Compatible then "--i3" else null;
+      concatNullableStringsSep = sep: list: lib.concatStringsSep sep (lib.filter lib.isString list);
+    in
+      concatNullableStringsSep " " [ "hide_edge_borders" flag mode ];
+
   moduleStr = moduleType: name: attrs: ''
     ${moduleType} "${name}" {
     ${concatStringsSep "\n"
@@ -280,7 +287,7 @@ let
             (fontConfigStr fonts)
             "floating_modifier ${floating.modifier}"
             (windowBorderString window floating)
-            "hide_edge_borders ${window.hideEdgeBorders}"
+            (windowHideEdgeBordersString window.hideEdgeBorders)
             "focus_wrapping ${focus.wrapping}"
             "focus_follows_mouse ${focus.followMouse}"
             "focus_on_window_activation ${focus.newWindow}"
@@ -350,6 +357,8 @@ in {
   in [
     (mkRenamedOptionModule (modulePath ++ [ "systemdIntegration" ])
       (modulePath ++ [ "systemd" "enable" ]))
+    (mkRenamedOptionModule (modulePath ++ ["window" "hideEdgeBorders"])
+      (modulePath ++ ["window" "hideEdgeBorders" "mode"]))
   ];
 
   options.wayland.windowManager.sway = {

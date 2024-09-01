@@ -380,6 +380,29 @@ let
     };
   };
 
+  windowHideEdgeBordersOptionI3 = mkOption {
+    type = types.enum [ "none" "vertical" "horizontal" "both" "smart" ];
+    default = "none";
+    description = "Hide window borders adjacent to the screen edges.";
+  };
+  windowHideEdgeBordersOptionSway = mkOption {
+    type = types.submodule {
+      options = {
+        mode = windowHideEdgeBordersOptionI3;
+        i3Compatible = mkOption {
+          type = types.bool;
+          default = false;
+          description = ''
+            Enable i3-compatible behavior to hide the title bar on tabbed and
+            stacked containers with one child.
+          '';
+        };
+      };
+    };
+    default = {};
+    description = "Window edge border hiding settings.";
+  };
+
   criteriaModule = types.attrsOf (types.either types.str types.bool);
 in {
   fonts = mkOption {
@@ -420,11 +443,10 @@ in {
           description = "Window border width.";
         };
 
-        hideEdgeBorders = mkOption {
-          type = types.enum [ "none" "vertical" "horizontal" "both" "smart" ];
-          default = "none";
-          description = "Hide window borders adjacent to the screen edges.";
-        };
+        hideEdgeBorders = if isSway then
+          windowHideEdgeBordersOptionSway
+        else
+          windowHideEdgeBordersOptionI3;
 
         commands = mkOption {
           type = types.listOf windowCommandModule;
