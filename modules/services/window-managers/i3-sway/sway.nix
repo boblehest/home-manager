@@ -246,14 +246,11 @@ let
     ${if always then "exec_always" else "exec"} ${command}
   '';
 
-  windowHideEdgeBordersString = arg:
+  windowHideEdgeBordersString = mode: i3Compatible:
     let
-      mode = if lib.isAttrs arg then arg.mode else arg;
-      i3Compatible = if lib.isAttrs arg then arg.i3Compatible else false; # TODO It's a bit ugly to repeat the default value here.
       flag = if i3Compatible then "--i3" else null;
-      concatNullableStringsSep = sep: list: lib.concatStringsSep sep (lib.filter lib.isString list);
     in
-      concatNullableStringsSep " " [ "hide_edge_borders" flag mode ];
+      lib.concatStringsSep " " (lib.filter lib.isString [ "hide_edge_borders" flag mode ]);
 
   moduleStr = moduleType: name: attrs: ''
     ${moduleType} "${name}" {
@@ -289,7 +286,7 @@ let
             (fontConfigStr fonts)
             "floating_modifier ${floating.modifier}"
             (windowBorderString window floating)
-            (windowHideEdgeBordersString window.hideEdgeBorders)
+            (windowHideEdgeBordersString window.hideEdgeBorders window.hideEdgeBordersLikeI3)
             "focus_wrapping ${focus.wrapping}"
             "focus_follows_mouse ${focus.followMouse}"
             "focus_on_window_activation ${focus.newWindow}"

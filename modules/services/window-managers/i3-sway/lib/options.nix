@@ -380,32 +380,6 @@ let
     };
   };
 
-  windowHideEdgeBordersEnum = types.enum [
-    "none" "vertical" "horizontal" "both" "smart"
-  ];
-  windowHideEdgeBordersOptionI3 = mkOption {
-    type = windowHideEdgeBordersEnum;
-    default = "none";
-    description = "Hide window borders adjacent to the screen edges.";
-  };
-  windowHideEdgeBordersOptionSway = mkOption {
-    type = types.either windowHideEdgeBordersEnum (types.submodule {
-      options = {
-        mode = windowHideEdgeBordersOptionI3;
-        i3Compatible = mkOption {
-          type = types.bool;
-          default = false;
-          description = ''
-            Enable i3-compatible behavior to hide the title bar on tabbed and
-            stacked containers with one child.
-          '';
-        };
-      };
-    });
-    default = "none";
-    description = "Window edge border hiding settings.";
-  };
-
   criteriaModule = types.attrsOf (types.either types.str types.bool);
 in {
   fonts = mkOption {
@@ -446,10 +420,11 @@ in {
           description = "Window border width.";
         };
 
-        hideEdgeBorders = if isSway then
-          windowHideEdgeBordersOptionSway
-        else
-          windowHideEdgeBordersOptionI3;
+        hideEdgeBorders = mkOption {
+          type = types.enum [ "none" "vertical" "horizontal" "both" "smart" ];
+          default = "none";
+          description = "Hide window borders adjacent to the screen edges.";
+        };
 
         commands = mkOption {
           type = types.listOf windowCommandModule;
@@ -463,7 +438,16 @@ in {
             criteria = { class = "XTerm"; };
           }];
         };
-      };
+      } // (optionalAttrs isSway {
+        hideEdgeBordersLikeI3 = mkOption {
+          type = types.bool;
+          default = false;
+          description = ''
+            Enable i3-compatible behavior to hide the title bar on tabbed and
+            stacked containers with one child.
+          '';
+        };
+      });
     };
     default = { };
     description = "Window titlebar and border settings.";
