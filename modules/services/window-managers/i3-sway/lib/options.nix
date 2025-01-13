@@ -380,13 +380,16 @@ let
     };
   };
 
+  windowHideEdgeBordersEnum = types.enum [
+    "none" "vertical" "horizontal" "both" "smart"
+  ];
   windowHideEdgeBordersOptionI3 = mkOption {
-    type = types.enum [ "none" "vertical" "horizontal" "both" "smart" ];
+    type = windowHideEdgeBordersEnum;
     default = "none";
     description = "Hide window borders adjacent to the screen edges.";
   };
   windowHideEdgeBordersOptionSway = mkOption {
-    type = types.submodule {
+    type = types.either windowHideEdgeBordersEnum (types.submodule {
       options = {
         mode = windowHideEdgeBordersOptionI3;
         i3Compatible = mkOption {
@@ -398,8 +401,8 @@ let
           '';
         };
       };
-    };
-    default = {};
+    });
+    default = "none";
     description = "Window edge border hiding settings.";
   };
 

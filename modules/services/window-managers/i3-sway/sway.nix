@@ -246,8 +246,10 @@ let
     ${if always then "exec_always" else "exec"} ${command}
   '';
 
-  windowHideEdgeBordersString = { mode, i3Compatible }:
+  windowHideEdgeBordersString = arg:
     let
+      mode = if lib.isAttrs arg then arg.mode else arg;
+      i3Compatible = if lib.isAttrs arg then arg.i3Compatible else false; # TODO It's a bit ugly to repeat the default value here.
       flag = if i3Compatible then "--i3" else null;
       concatNullableStringsSep = sep: list: lib.concatStringsSep sep (lib.filter lib.isString list);
     in
@@ -357,8 +359,6 @@ in {
   in [
     (mkRenamedOptionModule (modulePath ++ [ "systemdIntegration" ])
       (modulePath ++ [ "systemd" "enable" ]))
-    (mkRenamedOptionModule (modulePath ++ ["window" "hideEdgeBorders"])
-      (modulePath ++ ["window" "hideEdgeBorders" "mode"]))
   ];
 
   options.wayland.windowManager.sway = {
